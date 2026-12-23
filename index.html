@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dear Old Friend</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#14110f;--paper:#e8d5b0;--ember:#d98a45;--red:#a93226;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#4a2c17,var(--night) 70%) fixed var(--night);color:var(--paper);font:500 1.45rem/1.55 'Cormorant Garamond',Georgia,serif;text-align:center}
+main{max-width:34rem;margin:auto;padding:24px 20px 180px}
+img{width:100%;border-radius:4px;box-shadow:0 20px 60px #000c}
+h1{font:2rem/1.3 'Permanent Marker',cursive;margin:28px 0 0}
+h1+p{margin:4px 0 40px;font-style:italic;color:var(--ember)}
+#lyrics p{margin:0;transition:color .4s,opacity .4s,transform .4s;cursor:pointer}
+#lyrics p.gap{height:1.6em}
+.synced p{opacity:.38}
+.synced p.on{opacity:1;color:#ffc47a;transform:scale(1.07);font-weight:700}
+.bar{position:fixed;inset:auto 0 0;background:#14110ff2;border-top:3px solid var(--red);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+audio{width:100%;max-width:32rem}
+button{font:1.1rem 'Permanent Marker',cursive;background:var(--red);color:var(--paper);border:0;border-radius:6px;padding:12px 26px;margin:4px;cursor:pointer}
+#tool{display:none;font:1rem/1.7 Tahoma,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<img src="cover.jpg" alt="Cover of Dear Old Friend">
+<h1>Dear Old Friend</h1>
+<p>Happy birthday. This one is yours.</p>
+<div id="lyrics"></div>
+</main>
+<div class="bar">
+<div id="tool" dir="rtl">
+<div id="msg">آهنگ رو پخش کن و با شروع هر خط «ثبت» رو بزن.</div>
+<input type="file" id="pick" accept="audio/*"><br>
+<button id="tap">ثبت</button><button id="undo">برگشت</button><button id="save">ذخیره</button>
+</div>
+<audio id="a" src="song.mp3" controls preload="metadata"></audio>
+</div>
+<script src="timings.js"></script>
+<script>
+const TEXT=`He built his kingdoms out of ink
+And gave the stars a place to think
+He made up worlds beyond the sea
+Where nothing was what it seemed to be
+
+I watched his stories come alive
+Through every page, a world would rise
+And years may change the worlds we know
+But some things only deeper grow
+
+Some souls are rare beyond compare
+A kind of magic always there
+And if the years should turn to gold
+And all our stories have been told
+Of all the worlds I've wandered through
+The rarest thing was knowing you
+
+Time drew its lines across our days
+And sent us down a thousand ways
+But when the noise falls out of view
+Some part of me still runs to you
+
+Dear old friend
+Where all our lost years meet
+Where every road we've wandered down
+Still leads to the same street
+
+Dear old friend
+Though time has changed the view
+Somewhere in those younger days
+I'm still growing up with you
+
+And if all the roads should disappear
+I'd still know my way to you
+
+You've got a fire they can't contain
+A wild imagination in your veins
+You chase the things that make life shine
+And turn the ordinary into gold
+
+You love with everything you've got
+Give more than words could ever say
+And through the years, through every change
+You've never been just yesterday
+
+We've shared the laughter, shared the scars
+The sleepless nights, the wishing stars
+And if I had a thousand lives to live
+I'd choose you in each one again
+
+Time drew its lines across our days
+And sent us down a thousand ways
+But when the noise falls out of view
+Some part of me still runs to you
+
+Dear old friend
+Where all our lost years meet
+Where every road we've wandered down
+Still leads to the same street
+
+Dear old friend
+Though time has changed the view
+Somewhere in those younger days
+I'm still growing up with you
+
+And if all the roads should disappear
+I'd still know my way to you
+
+Back in those halls, between the bells
+You made a thousand worlds yourself
+I read the words; the years rolled through
+And somehow they all led me to you
+
+We changed, we grew, the world moved on
+But not the thread we've held so long
+
+Dear old friend
+Where all our lost years meet
+Where every road we've wandered down
+Still leads to the same street
+
+Dear old friend
+Though time has changed the view
+Somewhere in those younger days
+I'm still growing up with you
+
+And if all the roads should disappear
+I'd still know my way to you
+
+Dear old friend...
+
+Of all the worlds I've wandered through
+The rarest thing was knowing you
+
+The rarest thing...
+Was knowing you`;
+const $=id=>document.getElementById(id),a=$('a'),box=$('lyrics'),lines=[];
+TEXT.split('\n').forEach(t=>{const p=document.createElement('p');p.textContent=t;if(t)lines.push(p);else p.className='gap';box.append(p)});
+const sync=location.hash==='#sync';
+let T=window.TIMINGS||[],cur=-1,marks=[];
+function mark(i){lines[cur]?.classList.remove('on');cur=i;const p=lines[i];if(p){p.classList.add('on');p.scrollIntoView({block:'center',behavior:'smooth'})}}
+if(sync){
+ $('tool').style.display='block';box.classList.add('synced');document.body.style.paddingBottom='120px';mark(0);
+ $('pick').onchange=e=>a.src=URL.createObjectURL(e.target.files[0]);
+ $('tap').onclick=()=>{if(a.paused||marks.length>=lines.length)return;marks.push(+a.currentTime.toFixed(2));mark(marks.length);$('msg').textContent=marks.length+' از '+lines.length};
+ $('undo').onclick=()=>{const t=marks.pop();if(t!==undefined){a.currentTime=Math.max(0,t-3);mark(marks.length)}};
+ $('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['window.TIMINGS = '+JSON.stringify(marks)+';'],{type:'text/javascript'}));l.download='timings.js';l.click()};
+}else if(T.length){
+ box.classList.add('synced');
+ a.ontimeupdate=()=>{let i=-1;while(i+1<T.length&&T[i+1]<=a.currentTime)i++;if(i!==cur)mark(i)};
+ lines.forEach((p,i)=>p.onclick=()=>{if(T[i]!==undefined){a.currentTime=T[i];a.play()}});
+}
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
