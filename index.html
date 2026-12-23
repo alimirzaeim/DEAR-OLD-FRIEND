@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Dear Old Friend</title>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Permanent+Marker&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Vazirmatn:wght@500;700&family=Permanent+Marker&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--night:#14110f;--paper:#e8d5b0;--ember:#d98a45;--red:#a93226;color-scheme:dark}
 *{box-sizing:border-box}
@@ -26,16 +27,26 @@ button{font:1.1rem 'Permanent Marker',cursive;background:var(--red);color:var(--
 #lyrics.reveal p.show{display:block;animation:in .7s ease}
 @keyframes in{from{opacity:0;translate:0 14px}}
 @media(prefers-reduced-motion:reduce){#lyrics p{animation:none!important}}
+#lyrics img{margin:28px 0}
+#lyrics.reveal img{display:none}
+#lyrics.reveal img.show{display:block;animation:in 1.6s ease}
+#intro{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;transition:opacity 1.2s}
+#intro.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
+#intro button{font:700 1.5rem Vazirmatn,Tahoma,sans-serif;padding:14px 44px;border-radius:40px;box-shadow:0 0 40px #a93226aa}
+#end{display:none;margin-top:56px;font:500 1.5rem/2.2 Vazirmatn,Tahoma,sans-serif;color:#ffc47a}
+#end.show{display:block;animation:in 2s ease}
 #tool{display:none;font:1rem/1.7 Tahoma,sans-serif}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="intro"><button id="open" dir="rtl">بازش کن</button></div>
 <main>
 <img src="cover.jpg" alt="Cover of Dear Old Friend">
 <h1>Dear Old Friend</h1>
 <p>Happy birthday. This one is yours.</p>
 <div id="lyrics"></div>
+<div id="end" dir="rtl">رفیق دیروز و همیشه ❤️<br>دوستت دارم عزیز دلم.<br>تولدت خیلی مبارکم باشه مجتبا جانم</div>
 </main>
 <div class="bar">
 <div id="tool" dir="rtl">
@@ -146,6 +157,14 @@ Was knowing you`;
 const $=id=>document.getElementById(id),a=$('a'),box=$('lyrics'),lines=[];
 TEXT.split('\n').forEach(t=>{const p=document.createElement('p');p.textContent=t;if(t)lines.push(p),/^dear old friend/i.test(t)&&p.classList.add('dof');else p.className='gap';box.append(p)});
 const sync=location.hash==='#sync';
+[["You've got a fire",1],["Dear old friend",3],["Back in those halls",4],["Of all the worlds I've wandered through",2]].forEach(([start,n])=>{
+ const all=lines.filter(p=>p.textContent.startsWith(start)),p=start.startsWith('Of all')?all.at(-1):all[0];
+ const i=new Image();i.src='photo'+n+'.jpg';i.alt='';box.insertBefore(i,p);
+});
+if(sync)$('intro').remove();
+else $('open').onclick=()=>{$('intro').classList.add('gone');a.play().catch(()=>{})};
+a.addEventListener('ended',()=>{if(sync)return;$('end').classList.add('show');$('end').scrollIntoView({block:'center',behavior:'smooth'})});
+a.addEventListener('play',()=>$('end').classList.remove('show'));
 let T=window.TIMINGS||[],cur=-1,marks=[];
 function reveal(last){let on=!!last;for(const e of box.children){e.classList.toggle('show',on);if(e===last)on=false}}
 function mark(i){lines[cur]?.classList.remove('on');cur=i;const p=lines[i];if(!p)reveal();if(p){p.classList.add('on');reveal(p);p.scrollIntoView({block:'center',behavior:'smooth'})}}
