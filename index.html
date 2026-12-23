@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dear Old Friend</title>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Permanent+Marker&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--night:#14110f;--paper:#e8d5b0;--ember:#d98a45;--red:#a93226;color-scheme:dark}
 *{box-sizing:border-box}
@@ -20,6 +20,12 @@ h1+p{margin:4px 0 40px;font-style:italic;color:var(--ember)}
 .bar{position:fixed;inset:auto 0 0;background:#14110ff2;border-top:3px solid var(--red);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 audio{width:100%;max-width:32rem}
 button{font:1.1rem 'Permanent Marker',cursive;background:var(--red);color:var(--paper);border:0;border-radius:6px;padding:12px 26px;margin:4px;cursor:pointer}
+#lyrics p.dof{font:400 2.7rem/1.4 'Great Vibes',cursive;color:#ff9d6c;text-shadow:0 0 18px #d9452a99}
+.dof::after{content:" \2764\FE0F";font-size:.55em}
+#lyrics.reveal p{display:none}
+#lyrics.reveal p.show{display:block;animation:in .7s ease}
+@keyframes in{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){#lyrics p{animation:none!important}}
 #tool{display:none;font:1rem/1.7 Tahoma,sans-serif}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -138,10 +144,11 @@ The rarest thing was knowing you
 The rarest thing...
 Was knowing you`;
 const $=id=>document.getElementById(id),a=$('a'),box=$('lyrics'),lines=[];
-TEXT.split('\n').forEach(t=>{const p=document.createElement('p');p.textContent=t;if(t)lines.push(p);else p.className='gap';box.append(p)});
+TEXT.split('\n').forEach(t=>{const p=document.createElement('p');p.textContent=t;if(t)lines.push(p),/^dear old friend/i.test(t)&&p.classList.add('dof');else p.className='gap';box.append(p)});
 const sync=location.hash==='#sync';
 let T=window.TIMINGS||[],cur=-1,marks=[];
-function mark(i){lines[cur]?.classList.remove('on');cur=i;const p=lines[i];if(p){p.classList.add('on');p.scrollIntoView({block:'center',behavior:'smooth'})}}
+function reveal(last){let on=!!last;for(const e of box.children){e.classList.toggle('show',on);if(e===last)on=false}}
+function mark(i){lines[cur]?.classList.remove('on');cur=i;const p=lines[i];if(!p)reveal();if(p){p.classList.add('on');reveal(p);p.scrollIntoView({block:'center',behavior:'smooth'})}}
 if(sync){
  $('tool').style.display='block';box.classList.add('synced');document.body.style.paddingBottom='120px';mark(0);
  $('pick').onchange=e=>a.src=URL.createObjectURL(e.target.files[0]);
@@ -149,7 +156,7 @@ if(sync){
  $('undo').onclick=()=>{const t=marks.pop();if(t!==undefined){a.currentTime=Math.max(0,t-3);mark(marks.length)}};
  $('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['window.TIMINGS = '+JSON.stringify(marks)+';'],{type:'text/javascript'}));l.download='timings.js';l.click()};
 }else if(T.length){
- box.classList.add('synced');
+ box.classList.add('synced','reveal');
  a.ontimeupdate=()=>{let i=-1;while(i+1<T.length&&T[i+1]<=a.currentTime)i++;if(i!==cur)mark(i)};
  lines.forEach((p,i)=>p.onclick=()=>{if(T[i]!==undefined){a.currentTime=T[i];a.play()}});
 }
